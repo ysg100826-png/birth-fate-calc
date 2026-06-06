@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生辰八字排盘</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#f5f0e8;
+  color:#2c1810;
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:20px
+}
+.container{
+  max-width:560px;
+  width:100%;
+  background:#fffdf7;
+  border-radius:12px;
+  box-shadow:0 4px 24px rgba(44,24,16,.08);
+  padding:32px 24px;
+  border:1px solid #e8ddd0
+}
+h1{
+  text-align:center;
+  font-size:26px;
+  font-weight:700;
+  color:#8b1a1a;
+  letter-spacing:4px;
+  margin-bottom:6px
+}
+.subtitle{
+  text-align:center;
+  font-size:13px;
+  color:#8b7355;
+  margin-bottom:24px;
+  letter-spacing:2px
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:20px
+}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{
+  font-size:13px;
+  color:#6b5a45;
+  font-weight:500
+}
+.form-group select,.form-group input{
+  padding:10px 12px;
+  border:1px solid #d4c5b0;
+  border-radius:6px;
+  font-size:15px;
+  background:#fffdf7;
+  color:#2c1810;
+  outline:none;
+  transition:border-color .2s;
+  font-family:inherit
+}
+.form-group select:focus,.form-group input:focus{border-color:#8b1a1a}
+.form-group.full{grid-column:1/-1}
+.btn-calc{
+  grid-column:1/-1;
+  padding:12px;
+  background:#8b1a1a;
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  letter-spacing:4px;
+  transition:background .2s;
+  font-family:inherit
+}
+.btn-calc:hover{background:#a32020}
+.btn-calc:active{background:#6e1414}
+
+/* Result Section */
+.result{margin-top:28px;display:none}
+.result.show{display:block}
+.pillars{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-bottom:24px
+}
+.pillar{
+  text-align:center;
+  background:linear-gradient(180deg,#fdf6ee,#f8efe4);
+  border:1px solid #d4c5b0;
+  border-radius:8px;
+  padding:12px 6px;
+  position:relative
+}
+.pillar-label{
+  font-size:12px;
+  color:#8b7355;
+  margin-bottom:8px;
+  letter-spacing:2px
+}
+.pillar-stem{
+  font-size:32px;
+  font-weight:700;
+  color:#8b1a1a;
+  line-height:1.2
+}
+.pillar-branch{
+  font-size:32px;
+  font-weight:700;
+  color:#2c1810;
+  line-height:1.2;
+  margin-top:2px
+}
+.pillar-element{
+  font-size:11px;
+  color:#8b7355;
+  margin-top:6px;
+  padding-top:6px;
+  border-top:1px dashed #d4c5b0
+}
+.pillar-nayin{
+  font-size:11px;
+  color:#8b7355;
+  margin-top:2px
+}
+.pillar-hidden-stems{
+  font-size:11px;
+  color:#6b5a45;
+  margin-top:2px
+}
+
+/* Five Elements */
+.section-title{
+  font-size:15px;
+  font-weight:600;
+  color:#8b1a1a;
+  text-align:center;
+  margin-bottom:12px;
+  letter-spacing:2px
+}
+.wuxing-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:6px;
+  margin-bottom:20px
+}
+.wx-item{
+  text-align:center;
+  padding:10px 4px;
+  border-radius:6px;
+  border:1px solid #e0d5c8;
+  background:#fdfaf5
+}
+.wx-icon{
+  font-size:20px;
+  margin-bottom:4px
+}
+.wx-name{
+  font-size:12px;
+  color:#2c1810;
+  margin-bottom:2px
+}
+.wx-count{
+  font-size:18px;
+  font-weight:700;
+  color:#8b1a1a
+}
+.wx-bars{
+  display:flex;
+  gap:2px;
+  justify-content:center;
+  margin-top:4px;
+  min-height:12px
+}
+.wx-bar{
+  width:6px;
+  border-radius:2px;
+  background:#8b1a1a;
+  transition:height .4s
+}
+.wx-mu{background:#2d8a4e}.wx-huo{background:#c0392b}.wx-tu{background:#c9a96e}.wx-jin{background:#7f8c8d}.wx-shui{background:#2980b9}
+
+/* Info rows */
+.info-block{
+  background:#fdfaf5;
+  border:1px solid #e0d5c8;
+  border-radius:8px;
+  padding:14px;
+  margin-bottom:12px
+}
+.info-row{
+  display:flex;
+  justify-content:space-between;
+  padding:4px 0;
+  font-size:14px;
+  border-bottom:1px dashed #ede6dc
+}
+.info-row:last-child{border-bottom:none}
+.info-label{color:#8b7355}
+.info-value{color:#2c1810;font-weight:500}
+
+/* Extra */
+.missing-hint{
+  text-align:center;
+  color:#8b7355;
+  font-size:13px;
+  margin-top:4px;
+  padding:4px 0
+}
+.footer{
+  text-align:center;
+  font-size:11px;
+  color:#b8a894;
+  margin-top:20px
+}
+@media(max-width:460px){
+  .container{padding:20px 14px}
+  h1{font-size:22px}
+  .pillars{gap:4px}
+  .pillar-stem,.pillar-branch{font-size:24px}
+  .pillar{padding:8px 4px}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>生辰八字</h1>
+  <p class="subtitle">四柱 · 五行 · 吉凶</p>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label>出生年份</label>
+      <input type="number" id="birthYear" min="1900" max="2100" value="2000" placeholder="例如 1990">
+    </div>
+    <div class="form-group">
+      <label>出生月份</label>
+      <select id="birthMonth">
+        <option value="1">一月</option>
+        <option value="2">二月</option>
+        <option value="3">三月</option>
+        <option value="4">四月</option>
+        <option value="5">五月</option>
+        <option value="6">六月</option>
+        <option value="7">七月</option>
+        <option value="8">八月</option>
+        <option value="9">九月</option>
+        <option value="10">十月</option>
+        <option value="11">十一月</option>
+        <option value="12">十二月</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>出生日期</label>
+      <input type="number" id="birthDay" min="1" max="31" value="15" placeholder="日">
+    </div>
+    <div class="form-group">
+      <label>出生时辰</label>
+      <select id="birthHour">
+        <option value="0">子时 23:00-00:59</option>
+        <option value="1">丑时 01:00-02:59</option>
+        <option value="2">寅时 03:00-04:59</option>
+        <option value="3">卯时 05:00-06:59</option>
+        <option value="4">辰时 07:00-08:59</option>
+        <option value="5">巳时 09:00-10:59</option>
+        <option value="6" selected>午时 11:00-12:59</option>
+        <option value="7">未时 13:00-14:59</option>
+        <option value="8">申时 15:00-16:59</option>
+        <option value="9">酉时 17:00-18:59</option>
+        <option value="10">戌时 19:00-20:59</option>
+        <option value="11">亥时 21:00-22:59</option>
+      </select>
+    </div>
+    <button class="btn-calc" onclick="calculateBazi()">排盘</button>
+  </div>
+
+  <div class="result" id="resultArea">
+    <!-- Four Pillars -->
+    <div class="section-title">四柱八字</div>
+    <div class="pillars" id="pillarsContainer"></div>
+
+    <!-- Five Elements -->
+    <div class="section-title">五行统计</div>
+    <div class="wuxing-grid" id="wuxingContainer"></div>
+
+    <!-- Details -->
+    <div id="detailContainer"></div>
+  </div>
+
+  <div class="footer">以传统子平法推算 · 仅供娱乐参考</div>
+</div>
+
+<script>
+// ====== Constants ======
+const TIAN_GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const DI_ZHI   = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const WU_XING  = ['木','木','火','火','土','土','金','金','水','水']; // for stems
+// branch elements: 子水,丑土,寅木,卯木,辰土,巳火,午火,未土,申金,酉金,戌土,亥水
+const DZ_WUXING = ['水','土','木','木','土','火','火','土','金','金','土','水'];
+const WX_LABELS = ['木','火','土','金','水'];
+const WX_ICONS  = { '木':'🌲','火':'🔥','土':'⛰️','金':'⚔️','水':'💧' };
+const WX_COLORS = { '木':'#2d8a4e','火':'#c0392b','土':'#c9a96e','金':'#7f8c8d','水':'#2980b9' };
+
+// Nayin (纳音) lookup by sexagenary index (0-59)
+const NAYIN = [
+  '海中金','炉中火','大林木','路旁土','剑锋金','山头火',
+  '涧下水','城头土','白蜡金','杨柳木','泉中水','屋上土',
+  '霹雳火','松柏木','长流水','沙中金','山下火','平地木',
+  '壁上土','金箔金','覆灯火','天河水','大驿土','钗钏金',
+  '桑柘木','大溪水','沙中土','天上火','石榴木','大海水'
+];
+function getNayin(stem, branch) {
+  // sexagenary index for a valid (stem, branch) pair
+  // i % 10 = stem, i % 12 = branch, 0 <= i < 60
+  // i = stem + 10 * ((stem - branch + 12) % 12 / 2)
+  const i = stem + 10 * (((stem - branch + 12) % 12) / 2);
+  return NAYIN[Math.floor(i / 2)];
+}
+
+// Hidden Stems (藏干) for each Earthly Branch
+const HIDDEN_STEMS = {
+  0:  ['癸'],           // 子
+  1:  ['己','癸','辛'], // 丑
+  2:  ['甲','丙','戊'], // 寅
+  3:  ['乙'],           // 卯
+  4:  ['戊','乙','癸'], // 辰
+  5:  ['丙','庚','戊'], // 巳
+  6:  ['丁','己'],       // 午
+  7:  ['己','丁','乙'], // 未
+  8:  ['庚','壬','戊'], // 申
+  9:  ['辛'],           // 酉
+  10: ['戊','辛','丁'], // 戌
+  11: ['壬','甲']       // 亥
+};
+
+// Solar term cutoffs (month-day) for month branch determination
+// Key: month_branch for the solar month starting at this term
+// Using approximate dates (within 1 day accuracy for 1900-2100)
+const TERMS = [
+  { month: 2, day: 4,  branch: 2 },   // 立春 → 寅月
+  { month: 3, day: 6,  branch: 3 },   // 惊蛰 → 卯月
+  { month: 4, day: 5,  branch: 4 },   // 清明 → 辰月
+  { month: 5, day: 6,  branch: 5 },   // 立夏 → 巳月
+  { month: 6, day: 6,  branch: 6 },   // 芒种 → 午月
+  { month: 7, day: 7,  branch: 7 },   // 小暑 → 未月
+  { month: 8, day: 7,  branch: 8 },   // 立秋 → 申月
+  { month: 9, day: 8,  branch: 9 },   // 白露 → 酉月
+  { month: 10, day: 8, branch: 10 },  // 寒露 → 戌月
+  { month: 11, day: 7, branch: 11 },  // 立冬 → 亥月
+  { month: 12, day: 7, branch: 0 },   // 大雪 → 子月
+  { month: 1, day: 6,  branch: 1 }    // 小寒 → 丑月
+];
+
+// ====== Helper Functions ======
+
+function daysBetween(d1, d2) {
+  const ms = d2.getTime() - d1.getTime();
+  return Math.round(ms / 86400000);
+}
+
+function getMonthBranch(year, month, day) {
+  // Check each term: if date >= term and date < next term
+  const dateVal = month * 100 + day;
+
+  // Sort terms by (month, day) starting from Feb 4
+  // We need to handle the wrap-around from Dec → Jan
+  // For dates Jan 1 - Feb 3, we need to match the previous year's terms
+  const sortedTerms = [...TERMS].sort((a, b) => {
+    const va = a.month * 100 + a.day;
+    const vb = b.month * 100 + b.day;
+    return va - vb;
+  });
+
+  // Find which term range this date falls into
+  // The cycle: 立春(Feb4) → ... → 小寒(Jan6) → 立春
+  // So we need to handle year boundary
+  let prevTerm = null;
+  for (const t of sortedTerms) {
+    const tVal = t.month * 100 + t.day;
+    if (dateVal < tVal) {
+      // date is before this term, so it belongs to previous term's range
+      if (prevTerm) return prevTerm.branch;
+      // No prevTerm — before 小寒(Jan 6), still in 大雪→小寒 → 子月
+      return 0; // 子月
+    }
+    prevTerm = t;
+  }
+  // After Dec 7 (大雪), before Jan 6 (小寒) → 子月 (branch 0)
+  // Actually if we passed all terms and date is Dec 8+, the last term is 小寒(Jan6)
+  // For Dec 8-31: after 大雪(Dec 7), belongs to 子月. The last applicable term is 大雪.
+  // Find 大雪
+  for (const t of TERMS) {
+    if (t.month === 12 && t.day === 7) return t.branch; // 子月
+  }
+  return prevTerm ? prevTerm.branch : 1;
+}
+
+function getYearStemBranch(year, month, day) {
+  // Year pillar changes at 立春 (Feb 3-5)
+  // Before 立春, use previous year
+  const termVal = 2 * 100 + 4; // Feb 4
+  const dateVal = month * 100 + day;
+  let y = year;
+  if (dateVal < termVal) {
+    y = year - 1;
+  }
+  const stem = (y - 4) % 10;
+  const branch = (y - 4) % 12;
+  return { stem: (stem + 10) % 10, branch: (branch + 12) % 12, year: y };
+}
+
+function getMonthStem(yearStem, monthBranch) {
+  // month_stem = ((year_stem % 5) * 2 + month_branch) % 10
+  return ((yearStem % 5) * 2 + monthBranch) % 10;
+}
+
+function getDayStemBranch(year, month, day) {
+  // Reference: January 1, 1900 = 甲戌日
+  // Stem: 甲(0), Branch: 戌(10)
+  const ref = new Date(1900, 0, 1);
+  const target = new Date(year, month - 1, day);
+  const days = daysBetween(ref, target);
+  const stem = ((days % 10) + 10) % 10;
+  const branch = ((days + 10) % 12 + 12) % 12;
+  return { stem, branch };
+}
+
+function getHourStemBranch(dayStem, hourBranchIdx, isLateZi) {
+  // For 晚子时 (23:00-23:59), use next day's stem
+  let ds = dayStem;
+  if (isLateZi) {
+    ds = (dayStem + 1) % 10;
+  }
+  // hour_stem = ((day_stem % 5) * 2 + hour_branch) % 10
+  const stem = ((ds % 5) * 2 + hourBranchIdx) % 10;
+  return { stem, branch: hourBranchIdx };
+}
+
+function getElementForStem(stem) {
+  return WU_XING[stem];
+}
+
+function getElementForBranch(branch) {
+  return DZ_WUXING[branch];
+}
+
+// ====== Main Calculation ======
+function calculateBazi() {
+  const year = parseInt(document.getElementById('birthYear').value);
+  const month = parseInt(document.getElementById('birthMonth').value);
+  const day = parseInt(document.getElementById('birthDay').value);
+  const hourIdx = parseInt(document.getElementById('birthHour').value);
+
+  if (!year || !month || !day || isNaN(hourIdx)) {
+    alert('请完整填写出生信息');
+    return;
+  }
+  if (year < 1900 || year > 2100) {
+    alert('年份范围请填入 1900-2100');
+    return;
+  }
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    alert('请填入有效的日期');
+    return;
+  }
+
+  // --- Year Pillar ---
+  const yp = getYearStemBranch(year, month, day);
+  const yearStem = yp.stem;
+  const yearBranch = yp.branch;
+
+  // --- Month Pillar ---
+  const monthBranch = getMonthBranch(year, month, day);
+  const monthStem = getMonthStem(yearStem, monthBranch);
+
+  // --- Day Pillar ---
+  const dp = getDayStemBranch(year, month, day);
+  const dayStem = dp.stem;
+  const dayBranch = dp.branch;
+
+  // --- Hour Pillar ---
+  const isLateZi = (hourIdx === 0);
+  // Note: for user input, 子时 option 0 covers 23:00-00:59
+  // We determine late zi by ... actually for simplicity, let's say:
+  // The "子时" in our dropdown represents the entire 子时 period.
+  // In traditional Ba Zi, 晚子时 (23:00-23:59) uses next day's stem.
+  // But since the user just selects "子时", we'll note this in the display.
+  // Actually, let's handle it: if user selects 子时, we'll use the standard
+  // calculation (子时 branch=0) and add a note about 晚子时.
+  // For simplicity, we'll compute both ways and let the user know.
+  const hp = getHourStemBranch(dayStem, hourIdx, false);
+  const hpLate = getHourStemBranch(dayStem, hourIdx, true);
+
+  // --- Render ---
+  renderPillars([
+    { label: '年柱', stem: TIAN_GAN[yearStem], branch: DI_ZHI[yearBranch], stemIdx: yearStem, branchIdx: yearBranch },
+    { label: '月柱', stem: TIAN_GAN[monthStem], branch: DI_ZHI[monthBranch], stemIdx: monthStem, branchIdx: monthBranch },
+    { label: '日柱', stem: TIAN_GAN[dayStem], branch: DI_ZHI[dayBranch], stemIdx: dayStem, branchIdx: dayBranch },
+    { label: '时柱', stem: TIAN_GAN[hp.stem], branch: DI_ZHI[hp.branch], stemIdx: hp.stem, branchIdx: hp.branch }
+  ]);
+
+  // Late zi note
+  if (hourIdx === 0) {
+    const lateStem = TIAN_GAN[hpLate.stem];
+    document.getElementById('pillarsContainer').insertAdjacentHTML(
+      'beforeend',
+      `<div class="missing-hint">※ 若为晚子时 (23:00-23:59)，时柱天干为 ${lateStem}</div>`
+    );
+  }
+
+  // --- Wuxing ---
+  const elements = [];
+  elements.push(getElementForStem(yearStem));
+  elements.push(getElementForBranch(yearBranch));
+  elements.push(getElementForStem(monthStem));
+  elements.push(getElementForBranch(monthBranch));
+  elements.push(getElementForStem(dayStem));
+  elements.push(getElementForBranch(dayBranch));
+  elements.push(getElementForStem(hp.stem));
+  elements.push(getElementForBranch(hp.branch));
+
+  const counts = { '木':0,'火':0,'土':0,'金':0,'水':0 };
+  for (const e of elements) {
+    if (counts.hasOwnProperty(e)) counts[e]++;
+  }
+  renderWuxing(counts);
+
+  // --- Details ---
+  const pillars = [
+    { label: '年柱', stem: TIAN_GAN[yearStem], branch: DI_ZHI[yearBranch], stemIdx: yearStem, branchIdx: yearBranch },
+    { label: '月柱', stem: TIAN_GAN[monthStem], branch: DI_ZHI[monthBranch], stemIdx: monthStem, branchIdx: monthBranch },
+    { label: '日柱', stem: TIAN_GAN[dayStem], branch: DI_ZHI[dayBranch], stemIdx: dayStem, branchIdx: dayBranch },
+    { label: '时柱', stem: TIAN_GAN[hp.stem], branch: DI_ZHI[hp.branch], stemIdx: hp.stem, branchIdx: hp.branch }
+  ];
+  renderDetails(pillars, year, month, day);
+
+  document.getElementById('resultArea').classList.add('show');
+  // scroll to result
+  document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ====== Render Functions ======
+
+function renderPillars(pillars) {
+  const container = document.getElementById('pillarsContainer');
+  container.innerHTML = '';
+  for (const p of pillars) {
+    const stemEl = getElementForStem(p.stemIdx);
+    const branchEl = getElementForBranch(p.branchIdx);
+    const nayin = getNayin(p.stemIdx, p.branchIdx);
+    const hidden = HIDDEN_STEMS[p.branchIdx] || [];
+    const div = document.createElement('div');
+    div.className = 'pillar';
+    div.innerHTML = `
+      <div class="pillar-label">${p.label}</div>
+      <div class="pillar-stem" style="color:${p.stemIdx%2===0?'#c0392b':'#2c1810'}">${p.stem}</div>
+      <div class="pillar-branch">${p.branch}</div>
+      <div class="pillar-element">${stemEl} · ${branchEl}</div>
+      <div class="pillar-nayin">${nayin}</div>
+      <div class="pillar-hidden-stems">藏干 ${hidden.join(' ')}</div>
+    `;
+    container.appendChild(div);
+  }
+}
+
+function renderWuxing(counts) {
+  const container = document.getElementById('wuxingContainer');
+  container.innerHTML = '';
+  const maxCount = Math.max(...Object.values(counts), 1);
+  for (const wx of WX_LABELS) {
+    const c = counts[wx];
+    const pct = Math.round(c / 8 * 100);
+    const div = document.createElement('div');
+    div.className = 'wx-item';
+    div.innerHTML = `
+      <div class="wx-icon">${WX_ICONS[wx]}</div>
+      <div class="wx-name" style="color:${WX_COLORS[wx]}">${wx}</div>
+      <div class="wx-count">${c}</div>
+      <div class="wx-bars">
+        ${Array.from({length: c}, () => `<div class="wx-bar wx-${wx}" style="height:12px"></div>`).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  }
+}
+
+function renderDetails(pillars, year, month, day) {
+  const container = document.getElementById('detailContainer');
+  container.innerHTML = '';
+
+  // Day master (日主)
+  const dayMaster = TIAN_GAN[pillars[2].stemIdx];
+  const dayMasterEl = getElementForStem(pillars[2].stemIdx);
+  const dmBlock = document.createElement('div');
+  dmBlock.className = 'info-block';
+  dmBlock.innerHTML = `
+    <div class="info-row">
+      <span class="info-label">日主 (日元)</span>
+      <span class="info-value">${dayMaster} · ${dayMasterEl}命</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">性别取用</span>
+      <span class="info-value">阳男阴女顺排 · 阴男阳女逆排</span>
+    </div>
+  `;
+  container.appendChild(dmBlock);
+
+  // Nayin details
+  const nyBlock = document.createElement('div');
+  nyBlock.className = 'info-block';
+  let nyHtml = '';
+  for (const p of pillars) {
+    const n = getNayin(p.stemIdx, p.branchIdx);
+    nyHtml += `<div class="info-row">
+      <span class="info-label">${p.label} 纳音</span>
+      <span class="info-value">${p.stem}${p.branch} · ${n}</span>
+    </div>`;
+  }
+  nyBlock.innerHTML = nyHtml;
+  container.appendChild(nyBlock);
+
+  // Hidden stems detail
+  const hsBlock = document.createElement('div');
+  hsBlock.className = 'info-block';
+  let hsHtml = '';
+  for (const p of pillars) {
+    const hidden = HIDDEN_STEMS[p.branchIdx] || [];
+    const hiddenEl = hidden.map(h => {
+      const idx = TIAN_GAN.indexOf(h);
+      return `${h}(${getElementForStem(idx)})`;
+    }).join(' ');
+    hsHtml += `<div class="info-row">
+      <span class="info-label">${p.label} 藏干</span>
+      <span class="info-value">${hiddenEl}</span>
+    </div>`;
+  }
+  hsBlock.innerHTML = hsHtml;
+  container.appendChild(hsBlock);
+
+  // Element missing hint
+  const counts = { '木':0,'火':0,'土':0,'金':0,'水':0 };
+  for (const p of pillars) {
+    const se = getElementForStem(p.stemIdx);
+    const be = getElementForBranch(p.branchIdx);
+    if (counts.hasOwnProperty(se)) counts[se]++;
+    if (counts.hasOwnProperty(be)) counts[be]++;
+  }
+  const missing = Object.entries(counts).filter(([k,v]) => v === 0).map(([k]) => k);
+  if (missing.length > 0) {
+    const mb = document.createElement('div');
+    mb.className = 'info-block';
+    const birthStr = `${year}年${month}月${day}日`;
+    mb.innerHTML = `
+      <div class="info-row">
+        <span class="info-label">出生日期</span>
+        <span class="info-value">${birthStr}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">五行缺</span>
+        <span class="info-value" style="color:#c0392b">${missing.join('、')}</span>
+      </div>
+    `;
+    container.appendChild(mb);
+  }
+}
+
+// Auto-calculate on load
+window.addEventListener('DOMContentLoaded', () => {
+  calculateBazi();
+});
+</script>
+</body>
+</html>
